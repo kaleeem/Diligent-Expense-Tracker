@@ -1,3 +1,4 @@
+![alt text](image.png)
 # Smart Expense Tracker API
 
 A production-oriented REST API for managing personal expenses with built-in spending analytics and AI-powered financial insights.
