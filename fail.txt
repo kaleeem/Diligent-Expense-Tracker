@@ -1,0 +1,7 @@
+Smart Expense Tracker API API Tests 3. Get Expenses, 4. Category Filter GET /api/v1/expenses should return 200 and an array
+Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+Expected: [32m2[39m
+Received: [31m1[39m
+    at Object.<anonymous> (C:\Users\Kaleem M\OneDrive\Desktop\Deligent-Assingment\tests\api.test.ts:146:36)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)

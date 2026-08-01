@@ -35,5 +35,7 @@ export const MESSAGES = {
   ai: {
     generated: 'AI insights generated successfully.',
     unavailable: 'AI insights are currently unavailable.',
+    noExpenses: 'No expenses available to analyze.',
+    geminiError: 'Failed to generate AI insights.',
   },
 } as const;

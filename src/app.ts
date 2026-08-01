@@ -1,11 +1,14 @@
 import 'dotenv/config';
+import path from 'path';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import morgan from 'morgan';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swagger';
+import { SWAGGER_UI_OPTIONS } from './config/swagger-theme';
 import expenseRouter from './routes/expense.routes';
+import aiInsightsRouter from './routes/ai-insights.routes';
 
 const app = express();
 
@@ -25,8 +28,17 @@ app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// ── Static assets (swagger portal JS, etc.) ─────────────────────────────────
+// Served at / so /swagger-portal.js is same-origin — allowed by Helmet's CSP.
+app.use(express.static(path.join(process.cwd(), 'public')));
+
 // ── Swagger docs ──────────────────────────────────────────────────────────────
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, SWAGGER_UI_OPTIONS));
+/** Expose the raw OpenAPI JSON spec (useful for tooling / spec validation). */
+app.get('/api-docs.json', (_req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'application/json');
+  res.send(swaggerSpec);
+});
 
 // ── Health / root route ───────────────────────────────────────────────────────
 /**
@@ -59,6 +71,9 @@ app.get('/', (_req: Request, res: Response) => {
 });
 
 // ── Versioned API routes ─────────────────────────────────────────────────────
+// AI insights is mounted before the general expense router so the more
+// specific path /expenses/ai-insights is resolved first.
+app.use(`${API_PREFIX}/expenses/ai-insights`, aiInsightsRouter);
 app.use(`${API_PREFIX}/expenses`, expenseRouter);
 
 // ── 404 handler ───────────────────────────────────────────────────────────────

@@ -102,7 +102,10 @@ export async function deleteExpense(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const { id } = req.params;
+    // Normalise to lowercase + strip accidental whitespace so that
+    // upper-case UUIDs (valid per RFC 4122) still match stored records,
+    // which are always lowercase as produced by uuidv4().
+    const id = req.params.id.trim().toLowerCase();
     const deleted = await expenseService.deleteExpense(id);
 
     if (!deleted) {

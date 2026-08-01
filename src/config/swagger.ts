@@ -9,11 +9,10 @@ const options: swaggerJSDoc.Options = {
       description: [
         'A production-ready REST API built with **Express.js** and **TypeScript** for managing personal expenses.\n',
         '### Features',
-        '- 📝 **Expense CRUD** — create, read and delete expense records',
-        '- 🔍 **Category Filtering** — retrieve expenses by category',
-        '- 📊 **Expense Analytics** — total spend and per-category breakdown',
-        '- 📖 **Interactive Documentation** — explore and test every endpoint here',
-        '- 🤖 **AI Spending Insights** *(Coming Soon)*\n',
+        '- **Expense CRUD** — create, read and delete expense records',
+        '- **Category Filtering** — retrieve expenses by category',
+        '- **Expense Analytics** — total spend and per-category breakdown',
+        '- **AI Spending Insights** — AI-powered observations and recommendations\n',
         '### Data Storage',
         'Expenses are persisted to a local `data/expenses.json` flat-file.\n',
         '### Response Envelope',
@@ -48,6 +47,10 @@ const options: swaggerJSDoc.Options = {
       {
         name: 'Analytics',
         description: 'Aggregate statistics across all stored expenses.',
+      },
+      {
+        name: 'AI Insights',
+        description: 'AI-powered spending analysis and personalised recommendations powered by Google Gemini.',
       },
     ],
     components: {
