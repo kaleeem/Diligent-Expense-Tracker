@@ -4,24 +4,19 @@ import { expenseRepository } from '../src/repositories/expense.repository';
 
 // ── Mock Google Gemini and Fetch ────────────────────────────────────────────────
 let mockGenerateContent = jest.fn().mockResolvedValue({
-  response: {
-    text: () =>
-      JSON.stringify({
-        observations: ['Observation 1', 'Observation 2'],
-        recommendations: ['Recommendation 1', 'Recommendation 2'],
-      }),
-  },
+  text: JSON.stringify({
+    observations: ['Observation 1', 'Observation 2'],
+    recommendations: ['Recommendation 1', 'Recommendation 2'],
+  }),
 });
 
-jest.mock('@google/generative-ai', () => {
+jest.mock('@google/genai', () => {
   return {
-    GoogleGenerativeAI: jest.fn().mockImplementation(() => {
+    GoogleGenAI: jest.fn().mockImplementation(() => {
       return {
-        getGenerativeModel: jest.fn().mockImplementation(() => {
-          return {
-            generateContent: (...args: any[]) => mockGenerateContent(...args),
-          };
-        }),
+        models: {
+          generateContent: (...args: any[]) => mockGenerateContent(...args),
+        },
       };
     }),
   };
@@ -228,29 +223,10 @@ describe('Smart Expense Tracker API API Tests', () => {
       mockGenerateContent = originalMock;
     });
 
-    it('should handle API fallback gracefully when model not found', async () => {
-      const originalMock = mockGenerateContent;
-      mockGenerateContent = jest.fn()
-        .mockRejectedValueOnce(new Error('model not found'))
-        .mockResolvedValueOnce({
-          response: {
-            text: () => JSON.stringify({ observations: [], recommendations: [] }),
-          },
-        });
-
-      await request(app).post(`${API_PREFIX}/expenses`).send({
-        title: 'Lunch', amount: 30, category: 'Food', date: '2026-08-01',
-      });
-
-      const res = await request(app).post(`${API_PREFIX}/expenses/ai-insights`);
-      expect(res.status).toBe(200);
-      mockGenerateContent = originalMock;
-    });
-
     it('should handle JSON parse error on bad model output', async () => {
       const originalMock = mockGenerateContent;
       mockGenerateContent = jest.fn().mockResolvedValueOnce({
-        response: { text: () => 'I am sorry, this is not JSON...' },
+        text: 'I am sorry, this is not JSON...',
       });
 
       await request(app).post(`${API_PREFIX}/expenses`).send({

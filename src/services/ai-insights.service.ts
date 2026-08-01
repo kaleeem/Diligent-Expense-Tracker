@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { GoogleGenAI } from '@google/genai';
 import { expenseRepository } from '../repositories/expense.repository';
 import type { Expense } from '../models/expense.model';
 
@@ -146,7 +146,7 @@ async function callGemini(analytics: AnalyticsResult): Promise<AiInsights> {
     throw new GeminiError(err);
   }
 
-  const genAI = new GoogleGenerativeAI(apiKey);
+  const genAI = new GoogleGenAI({ apiKey });
 
   // ── Build prompt ─────────────────────────────────────────────────────────────
   const categoryLines = Object.entries(analytics.categoryBreakdown)
@@ -197,70 +197,24 @@ Pre-calculated statistics:
 ${categoryLines}
 `.trim();
 
-  // ── Call Gemini (with automatic model & api-version fallback) ───────────────
-  //
-  // Tier 1: gemini-2.5-flash  on v1beta  (SDK default)
-  // Tier 2: gemini-1.5-flash  on v1beta  (older model, same endpoint)
-  // Tier 3: gemini-1.5-flash  on v1      (stable endpoint — required if
-  //                                        v1beta rejects both models)
+  // ── Call Gemini ─────────────────────────────────────────────────────────────
   let rawText: string;
-  let modelName = 'gemini-2.5-flash';
-
-  const attemptGenerate = async (
-    model: string,
-    apiVersion?: string,
-  ): Promise<string> => {
-    const label = apiVersion ? `${model} [${apiVersion}]` : model;
-    console.log(`Model          : ${label}`);
-    const geminiModel = genAI.getGenerativeModel(
-      { model },
-      apiVersion ? { apiVersion } : undefined,
-    );
-    const result = await geminiModel.generateContent(prompt);
-    return result.response.text();
-  };
-
-  const isModelErr = (e: unknown): boolean =>
-    /not found|not supported|invalid|404|deprecated/i.test(
-      e instanceof Error ? e.message : String(e),
-    );
+  const modelName = 'gemini-2.5-flash';
 
   try {
-    // Tier 1: Try the newest model
-    rawText = await attemptGenerate('gemini-2.5-flash');
-  } catch (err1) {
-    if (!isModelErr(err1)) {
-      console.error('Gemini Error:', err1);
-      throw new GeminiError(err1);
-    }
-    console.warn(
-      `[Gemini] "gemini-2.5-flash" (v1beta) unavailable — falling back to "gemini-1.5-flash".`,
-    );
-    modelName = 'gemini-1.5-flash';
-
-    try {
-      // Tier 2: Try older model on default API version
-      rawText = await attemptGenerate('gemini-1.5-flash');
-    } catch (err2) {
-      if (!isModelErr(err2)) {
-        console.error('Gemini Error:', err2);
-        throw new GeminiError(err2);
-      }
-      console.warn(
-        `[Gemini] "gemini-1.5-flash" (v1beta) also rejected — retrying on stable "v1" api endpoint.`,
-      );
-
-      try {
-        // Tier 3: SDK 0.24.1 overrides apiVersion via requestOptions
-        rawText = await attemptGenerate('gemini-1.5-flash', 'v1');
-      } catch (err3) {
-        console.error('Gemini Error:', err3);
-        throw new GeminiError(err3);
-      }
-    }
+    console.log(`Model          : ${modelName}`);
+    const response = await genAI.models.generateContent({
+      model: modelName,
+      contents: prompt,
+    });
+    
+    // Fallback exactly to empty string if missing text format despite JSON directive
+    rawText = response.text || '';
+    console.log(`Model used     : ${modelName}`);
+  } catch (apiErr) {
+    console.error('Gemini Error:', apiErr);
+    throw new GeminiError(apiErr);
   }
-
-  console.log(`Model used     : ${modelName}`);
 
   // ── Log raw response before parsing ─────────────────────────────────────────
   console.log('Raw Gemini Response:');
