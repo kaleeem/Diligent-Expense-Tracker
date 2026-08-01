@@ -22,6 +22,7 @@ app.use(
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   }),
 );
+
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -29,7 +30,9 @@ app.use(express.urlencoded({ extended: true }));
 // Served at / so /swagger-portal.js is same-origin — allowed by Helmet's CSP.
 app.use(express.static(path.join(process.cwd(), 'public')));
 
+// Swagger UI
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, SWAGGER_UI_OPTIONS));
+
 /** Expose the raw OpenAPI JSON spec (useful for tooling / spec validation). */
 app.get('/api-docs.json', (_req: Request, res: Response) => {
   res.setHeader('Content-Type', 'application/json');
@@ -42,27 +45,14 @@ app.get('/api-docs.json', (_req: Request, res: Response) => {
  *   get:
  *     tags:
  *       - Health
- *     summary: Health check
- *     description: |
- *       Lightweight liveness probe. Use this endpoint to confirm the server
- *       is reachable before making API calls.
+ *     summary: API entry point
+ *     description: Redirects to the interactive Swagger documentation.
  *     responses:
- *       200:
- *         description: Server is running.
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               required:
- *                 - message
- *               properties:
- *                 message:
- *                   type: string
- *             example:
- *               message: Expense Tracker API is running.
+ *       302:
+ *         description: Redirect to Swagger UI.
  */
 app.get('/', (_req: Request, res: Response) => {
-  res.status(200).json({ message: 'Expense Tracker API is running.' });
+  res.redirect('/api-docs');
 });
 
 // AI insights is mounted before the general expense router so the more
@@ -70,10 +60,12 @@ app.get('/', (_req: Request, res: Response) => {
 app.use(`${API_PREFIX}/expenses/ai-insights`, aiInsightsRouter);
 app.use(`${API_PREFIX}/expenses`, expenseRouter);
 
+// 404 handler
 app.use((_req: Request, res: Response) => {
   res.status(404).json({ message: 'Route not found.' });
 });
 
+// Global error handler
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err.stack);
