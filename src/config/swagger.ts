@@ -29,12 +29,17 @@ const options: swaggerJSDoc.Options = {
         name: 'ISC',
       },
     },
-    servers: [
-      {
-        url: `http://localhost:${process.env.PORT ?? 3000}`,
-        description: 'Local development server',
-      },
-    ],
+  servers: [
+  {
+    url:
+      process.env.SERVER_URL ??
+      `http://localhost:${process.env.PORT ?? 3000}`,
+    description:
+      process.env.NODE_ENV === 'production'
+        ? 'Production server'
+        : 'Local development server',
+  },
+],
     tags: [
       {
         name: 'Health',
