@@ -5,6 +5,17 @@ A production-oriented REST API for managing personal expenses with built-in spen
 
 This project was developed as a Software Engineering assignment with an emphasis on clean architecture, maintainability, API design, validation, testing, documentation, and AI integration. Rather than focusing only on delivering working endpoints, the project demonstrates how production-ready backend services can be structured using modern engineering practices.
 
+## Live Demo
+
+This application is publicly deployed and can be explored immediately without local setup.
+
+[Interactive Swagger Documentation](https://diligent-expense-tracker.onrender.com/)
+
+**Note:**
+- The project is hosted on a free Render instance.
+- The service may go to sleep after periods of inactivity.
+- Please allow approximately 30–60 seconds for the first request while the service wakes up.
+
 ---
 
 ## Features
