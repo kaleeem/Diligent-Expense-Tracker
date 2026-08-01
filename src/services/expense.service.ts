@@ -71,10 +71,9 @@ export async function getExpenseSummary() {
     }
     categoryBreakdown[expense.category] += expense.amount;
   }
-
-  return {
-    totalAmount,
-    totalCount: expenses.length,
-    categoryBreakdown,
-  };
+return {
+  totalExpenses: totalAmount,
+  totalCount: expenses.length,
+  categoryBreakdown,
+};
 }
