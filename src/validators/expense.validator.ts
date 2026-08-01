@@ -20,22 +20,15 @@ export const createExpenseSchema = z.object({
     .min(3, 'Title must be at least 3 characters.')
     .max(100, 'Title must not exceed 100 characters.'),
 
-  amount: z
-    .number({ error: 'Amount is required.' })
-    .positive(MESSAGES.validation.invalidAmount),
+  amount: z.number({ error: 'Amount is required.' }).positive(MESSAGES.validation.invalidAmount),
 
   category: z.enum([...EXPENSE_CATEGORIES], {
     error: MESSAGES.validation.invalidCategory,
   }),
 
-  date: z
-    .string({ error: 'Date is required.' })
-    .date(MESSAGES.validation.invalidDate),
+  date: z.string({ error: 'Date is required.' }).date(MESSAGES.validation.invalidDate),
 
-  notes: z
-    .string()
-    .max(300, 'Notes must not exceed 300 characters.')
-    .optional(),
+  notes: z.string().max(300, 'Notes must not exceed 300 characters.').optional(),
 });
 
 /**

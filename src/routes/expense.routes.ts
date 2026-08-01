@@ -6,8 +6,6 @@ import { createExpenseSchema } from '../validators/expense.validator';
 
 const router = Router();
 
-// ── POST /expenses ────────────────────────────────────────────────────────────
-
 /**
  * @openapi
  * /api/v1/expenses:
@@ -74,8 +72,6 @@ const router = Router();
  */
 router.post('/', validate(createExpenseSchema), expenseController.createExpense);
 
-// ── GET /expenses  &  GET /expenses?category=<value> ─────────────────────────
-
 /**
  * @openapi
  * /api/v1/expenses:
@@ -138,18 +134,13 @@ router.post('/', validate(createExpenseSchema), expenseController.createExpense)
  *                   date: "2026-07-30"
  *                   createdAt: "2026-07-30T08:15:00.000Z"
  */
-router.get(
-  '/',
-  (req: Request, res: Response, next: NextFunction): void => {
-    if (req.query.category !== undefined) {
-      expenseController.getExpensesByCategory(req, res, next);
-    } else {
-      expenseController.getAllExpenses(req, res, next);
-    }
-  },
-);
-
-// ── GET /expenses/summary ─────────────────────────────────────────────────────
+router.get('/', (req: Request, res: Response, next: NextFunction): void => {
+  if (req.query.category !== undefined) {
+    expenseController.getExpensesByCategory(req, res, next);
+  } else {
+    expenseController.getAllExpenses(req, res, next);
+  }
+});
 
 /**
  * @openapi
@@ -191,8 +182,6 @@ router.get(
  *                   Entertainment: 1200
  */
 router.get('/summary', expenseController.getExpenseSummary);
-
-// ── DELETE /expenses/:id ──────────────────────────────────────────────────────
 
 /**
  * @openapi

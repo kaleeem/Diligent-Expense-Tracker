@@ -5,8 +5,6 @@
  * so clients always know what to expect.
  */
 
-// ── Success response ──────────────────────────────────────────────────────────
-
 /**
  * Returned when a request is processed successfully.
  *
@@ -18,8 +16,6 @@ export interface ApiSuccessResponse<T = unknown> {
   data: T;
 }
 
-// ── Error response ────────────────────────────────────────────────────────────
-
 /**
  * Returned when a request fails for any reason (validation, not-found, etc.).
  * Optionally carries structured error details for validation failures.
@@ -30,8 +26,6 @@ export interface ApiErrorResponse {
   /** Optional field-level validation errors (e.g. from Zod). */
   errors?: Record<string, string[]>;
 }
-
-// ── Union helper ──────────────────────────────────────────────────────────────
 
 /**
  * Discriminated union of success and error responses.

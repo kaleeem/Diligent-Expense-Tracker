@@ -2,8 +2,6 @@ import { GoogleGenAI } from '@google/genai';
 import { expenseRepository } from '../repositories/expense.repository';
 import type { Expense } from '../models/expense.model';
 
-// ── Custom error types ────────────────────────────────────────────────────────
-
 /** Thrown when the data store has no expenses to analyse. */
 export class NoExpensesError extends Error {
   constructor() {
@@ -22,15 +20,9 @@ export class GeminiError extends Error {
     // without hunting through terminal logs.  In production keep it generic.
     const isDev = process.env.NODE_ENV !== 'production';
     const causeMsg =
-      cause instanceof Error
-        ? cause.message
-        : typeof cause === 'string'
-          ? cause
-          : '';
+      cause instanceof Error ? cause.message : typeof cause === 'string' ? cause : '';
     const message =
-      isDev && causeMsg
-        ? `Gemini API Error: ${causeMsg}`
-        : 'Failed to generate AI insights.';
+      isDev && causeMsg ? `Gemini API Error: ${causeMsg}` : 'Failed to generate AI insights.';
 
     super(message);
     this.name = 'GeminiError';
@@ -39,8 +31,6 @@ export class GeminiError extends Error {
     }
   }
 }
-
-// ── Data shapes ───────────────────────────────────────────────────────────────
 
 /** Per-category amount + share of total spend. */
 export interface CategoryBreakdown {
@@ -70,8 +60,6 @@ export interface AiInsightsResult {
   aiInsights: AiInsights;
 }
 
-// ── Pure analytics computation ────────────────────────────────────────────────
-
 /**
  * Derives every required statistic from a non-empty expense array.
  * Completely deterministic — no AI involvement.
@@ -81,30 +69,22 @@ export interface AiInsightsResult {
 export function computeAnalytics(expenses: Expense[]): AnalyticsResult {
   const round = (n: number): number => Math.round(n * 100) / 100;
 
-  // ── Totals ───────────────────────────────────────────────────────────────
   const totalSpent = round(expenses.reduce((sum, e) => sum + e.amount, 0));
   const transactionCount = expenses.length;
   const averageExpense = round(totalSpent / transactionCount);
 
-  // ── Largest single expense ────────────────────────────────────────────────
-  const largestExpense = expenses.reduce((max, e) =>
-    e.amount > max.amount ? e : max,
-  );
+  const largestExpense = expenses.reduce((max, e) => (e.amount > max.amount ? e : max));
 
-  // ── Per-category aggregation ──────────────────────────────────────────────
   const categoryTotals: Record<string, number> = {};
   for (const expense of expenses) {
-    categoryTotals[expense.category] =
-      (categoryTotals[expense.category] ?? 0) + expense.amount;
+    categoryTotals[expense.category] = (categoryTotals[expense.category] ?? 0) + expense.amount;
   }
 
-  // Category with the highest cumulative spend
   const topCategory = Object.entries(categoryTotals).reduce(
     (best, [cat, total]) => (total > best[1] ? [cat, total] : best),
     ['', -Infinity] as [string, number],
   )[0];
 
-  // Final breakdown: rounded amount + percentage of total spend
   const categoryBreakdown: Record<string, CategoryBreakdown> = {};
   for (const [cat, total] of Object.entries(categoryTotals)) {
     categoryBreakdown[cat] = {
@@ -123,8 +103,6 @@ export function computeAnalytics(expenses: Expense[]): AnalyticsResult {
   };
 }
 
-// ── Gemini integration ────────────────────────────────────────────────────────
-
 /**
  * Sends the pre-computed analytics to Google Gemini and returns structured
  * spending insights.  Gemini is explicitly instructed only to interpret the
@@ -135,7 +113,6 @@ export function computeAnalytics(expenses: Expense[]): AnalyticsResult {
 async function callGemini(analytics: AnalyticsResult): Promise<AiInsights> {
   const apiKey = process.env.GEMINI_API_KEY;
 
-  // ── Diagnostics ─────────────────────────────────────────────────────────────
   console.log('\n--- Gemini Diagnostics ---');
   console.log(`API Key Loaded : ${apiKey ? 'Yes' : 'No'}`);
   if (apiKey) console.log(`Key Length     : ${apiKey.length}`);
@@ -148,12 +125,8 @@ async function callGemini(analytics: AnalyticsResult): Promise<AiInsights> {
 
   const genAI = new GoogleGenAI({ apiKey });
 
-  // ── Build prompt ─────────────────────────────────────────────────────────────
   const categoryLines = Object.entries(analytics.categoryBreakdown)
-    .map(
-      ([cat, { amount, percentage }]) =>
-        `  - ${cat}: \u20b9${amount} (${percentage}% of total)`,
-    )
+    .map(([cat, { amount, percentage }]) => `  - ${cat}: \u20b9${amount} (${percentage}% of total)`)
     .join('\n');
 
   const prompt = `
@@ -197,7 +170,6 @@ Pre-calculated statistics:
 ${categoryLines}
 `.trim();
 
-  // ── Call Gemini ─────────────────────────────────────────────────────────────
   let rawText: string;
   const modelName = 'gemini-2.5-flash';
 
@@ -207,7 +179,7 @@ ${categoryLines}
       model: modelName,
       contents: prompt,
     });
-    
+
     // Fallback exactly to empty string if missing text format despite JSON directive
     rawText = response.text || '';
     console.log(`Model used     : ${modelName}`);
@@ -216,7 +188,6 @@ ${categoryLines}
     throw new GeminiError(apiErr);
   }
 
-  // ── Log raw response before parsing ─────────────────────────────────────────
   console.log('Raw Gemini Response:');
   console.log(rawText);
 
@@ -226,19 +197,14 @@ ${categoryLines}
     .replace(/\s*```\s*$/i, '')
     .trim();
 
-  // ── Parse response ───────────────────────────────────────────────────────────
   try {
     return JSON.parse(jsonText) as AiInsights;
   } catch {
-    const parseErr = new Error(
-      `Gemini returned invalid JSON: "${jsonText.slice(0, 120)}"`,
-    );
+    const parseErr = new Error(`Gemini returned invalid JSON: "${jsonText.slice(0, 120)}"`);
     console.error('Gemini Error:', parseErr);
     throw new GeminiError(parseErr);
   }
 }
-
-// ── Public orchestrator ───────────────────────────────────────────────────────
 
 /**
  * Full AI insights pipeline:

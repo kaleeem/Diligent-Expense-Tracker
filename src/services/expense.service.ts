@@ -4,8 +4,6 @@ import type { Expense } from '../models/expense.model';
 import type { ExpenseCategory } from '../constants/categories';
 import type { CreateExpenseInput } from '../validators/expense.validator';
 
-// ── Expense summary shape ─────────────────────────────────────────────────────
-
 /** Return type for {@link getExpenseSummary}. */
 export interface ExpenseSummary {
   /** Sum of all expense amounts. */
@@ -18,8 +16,6 @@ export interface ExpenseSummary {
    */
   categoryBreakdown: Record<string, number>;
 }
-
-// ── Service methods ───────────────────────────────────────────────────────────
 
 /**
  * Creates a new expense record.

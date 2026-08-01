@@ -142,6 +142,13 @@ NODE_ENV=development
 GEMINI_API_KEY=YOUR_GEMINI_API_KEY
 ```
 
+> **Note: Gemini API Key**  
+> The application can be run locally **without** a Gemini API key. All core features will continue to work normally, including Expense CRUD operations, Analytics summaries, the Swagger UI, and automated tests (which securely mock the AI integration).  
+> 
+> The key is strictly required only if you intend to execute the **AI Insights** endpoint. You can generate a free API key at [Google AI Studio](https://aistudio.google.com/app/apikey).  
+> 
+> *Remember to restart the development server after updating your `.env` file for the changes to take effect.*
+
 ### Run Development Server
 
 ```bash

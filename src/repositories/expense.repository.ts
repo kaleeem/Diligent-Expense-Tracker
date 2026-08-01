@@ -2,16 +2,12 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import type { Expense } from '../models/expense.model';
 
-// ── Data file path ────────────────────────────────────────────────────────────
-
 /**
  * Absolute path to the JSON flat-file that acts as the data store.
  * Resolved relative to the project root so it works regardless of the
  * current working directory at runtime.
  */
 const DATA_FILE = path.resolve(process.cwd(), 'data', 'expenses.json');
-
-// ── Internal helpers ──────────────────────────────────────────────────────────
 
 /**
  * Ensures `data/expenses.json` exists.
@@ -25,7 +21,6 @@ async function ensureFile(): Promise<void> {
   try {
     await fs.access(DATA_FILE);
   } catch {
-    // File (or directory) does not exist — create both.
     await fs.mkdir(path.dirname(DATA_FILE), { recursive: true });
     await fs.writeFile(DATA_FILE, '[]', 'utf-8');
   }
@@ -42,9 +37,7 @@ async function readFile(): Promise<Expense[]> {
   try {
     return JSON.parse(raw) as Expense[];
   } catch {
-    throw new Error(
-      'Failed to parse expenses.json. The file contains invalid JSON.',
-    );
+    throw new Error('Failed to parse expenses.json. The file contains invalid JSON.');
   }
 }
 
@@ -58,8 +51,6 @@ async function writeFile(expenses: Expense[]): Promise<void> {
   await ensureFile();
   await fs.writeFile(DATA_FILE, JSON.stringify(expenses, null, 2), 'utf-8');
 }
-
-// ── Public repository methods ─────────────────────────────────────────────────
 
 /**
  * Retrieves every expense record from the data store.
@@ -127,8 +118,6 @@ export async function remove(id: string): Promise<boolean> {
 export async function save(expenses: Expense[]): Promise<void> {
   await writeFile(expenses);
 }
-
-// ── Named export object ───────────────────────────────────────────────────────
 
 /**
  * The expense repository — the single point of access for all

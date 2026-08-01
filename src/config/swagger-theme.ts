@@ -6,8 +6,6 @@
  * Style    : Apple / Linear / Raycast — minimal, professional, calm
  */
 
-// ── CSS ───────────────────────────────────────────────────────────────────────
-
 export const SWAGGER_CUSTOM_CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
@@ -194,13 +192,15 @@ body {
 .swagger-ui .parameters-container,
 .swagger-ui .table-container { padding: 0 14px 10px !important; }
 
-.swagger-ui table thead tr th {
+.swagger-ui table.parameters thead tr th,
+.swagger-ui table.responses-table thead tr th {
   font-size: 10px !important; font-weight: 700 !important; letter-spacing: .07em !important;
   text-transform: uppercase !important; color: var(--c-text2) !important;
   border-bottom: 1px solid var(--c-border) !important; padding: 7px 0 !important;
   font-family: 'Inter', sans-serif !important; background: transparent !important;
 }
-.swagger-ui table tbody tr td {
+.swagger-ui table.parameters tbody tr td,
+.swagger-ui table.responses-table tbody tr td {
   padding: 9px 0 !important; border-bottom: 1px solid var(--c-border) !important;
   font-size: 12.5px !important; font-family: 'Inter', sans-serif !important;
   color: var(--c-text) !important; background: transparent !important;
@@ -261,20 +261,31 @@ body {
   border-radius: var(--r) !important; background: var(--c-card) !important;
   overflow: hidden !important; box-shadow: var(--sh) !important;
 }
+/* Force text colors inside models globally to defeat Native Dark Mode overrides causing white text */
+.swagger-ui section.models,
+.swagger-ui section.models * {
+  color: var(--c-text);
+}
 .swagger-ui section.models h4 {
   font-size: 13px !important; font-weight: 600 !important; color: var(--c-heading) !important;
   font-family: 'Inter', sans-serif !important; padding: 14px 20px !important; margin: 0 !important;
   border-bottom: 1px solid var(--c-border) !important; background: transparent !important;
 }
+.swagger-ui section.models h4 * { color: var(--c-heading) !important; }
 .swagger-ui section.models .model-container {
+  background: var(--c-card) !important;
   border: none !important; border-radius: 0 !important;
   border-bottom: 1px solid var(--c-border) !important; margin: 0 !important;
 }
 .swagger-ui section.models .model-container:last-child { border-bottom: none !important; }
-.swagger-ui .model-title { font-family: 'JetBrains Mono', monospace !important; font-size: 13px !important; font-weight: 500 !important; color: var(--c-primary) !important; }
-.swagger-ui .prop-type   { font-family: 'JetBrains Mono', monospace !important; font-size: 11.5px !important; color: var(--c-get) !important; }
-.swagger-ui .prop-name   { font-family: 'JetBrains Mono', monospace !important; font-size: 12px !important; }
-.swagger-ui .model-box   { background: var(--c-bg) !important; }
+.swagger-ui .model-title,
+.swagger-ui .model-title__text { font-family: 'JetBrains Mono', monospace !important; font-size: 13.5px !important; font-weight: 600 !important; color: var(--c-primary) !important; }
+.swagger-ui .prop-type   { font-family: 'JetBrains Mono', monospace !important; font-size: 11.5px !important; font-weight: 600 !important; color: var(--c-get) !important; }
+.swagger-ui .prop-name   { font-family: 'JetBrains Mono', monospace !important; font-size: 12.5px !important; font-weight: 600 !important; color: var(--c-heading) !important; }
+.swagger-ui .model-box   { background: var(--c-bg) !important; padding: 10px !important; border-radius: var(--rs) !important; }
+.swagger-ui .model       { font-family: 'Inter', sans-serif !important; }
+.swagger-ui table.model tbody tr td { color: var(--c-text2) !important; border-bottom: none !important; padding: 0 !important; }
+.swagger-ui section.models .markdown p { color: var(--c-text2) !important; }
 
 /* ── Markdown ────────────────────────────────────────────────────────────────── */
 .swagger-ui .renderedMarkdown a, .swagger-ui .markdown a {
@@ -295,14 +306,10 @@ body {
 ::-webkit-scrollbar-thumb { background: var(--c-border); border-radius: 3px; }
 `;
 
-// ── JS ────────────────────────────────────────────────────────────────────────
 // Served as a same-origin static file so it is allowed by Helmet's default
 // Content-Security-Policy (script-src 'self'). customJsStr (inline) would be
 // blocked; customJs (URL) points to /public/swagger-portal.js instead.
 export const SWAGGER_PORTAL_JS_URL = '/swagger-portal.js';
-
-// ── Swagger UI initialisation options ────────────────────────────────────────
-
 
 export const SWAGGER_UI_OPTIONS = {
   customSiteTitle: 'Smart Expense Tracker — API Docs',
@@ -312,7 +319,7 @@ export const SWAGGER_UI_OPTIONS = {
   swaggerOptions: {
     // No tagsSorter — preserves the declaration order in the spec's tags array:
     // Health → Expenses → Analytics → AI Insights
-    docExpansion: 'none',          // collapsed by default; JS expands chosen tags
+    docExpansion: 'none', // collapsed by default; JS expands chosen tags
     defaultModelsExpandDepth: 1,
     defaultModelExpandDepth: 1,
     displayRequestDuration: true,

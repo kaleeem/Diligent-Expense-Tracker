@@ -1,15 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
-import {
-  generateAiInsights,
-  NoExpensesError,
-  GeminiError,
-} from '../services/ai-insights.service';
+import { generateAiInsights, NoExpensesError, GeminiError } from '../services/ai-insights.service';
 import { MESSAGES } from '../constants/messages';
-import {
-  HTTP_OK,
-  HTTP_BAD_REQUEST,
-  HTTP_INTERNAL_SERVER_ERROR,
-} from '../constants/httpStatus';
+import { HTTP_OK, HTTP_BAD_REQUEST, HTTP_INTERNAL_SERVER_ERROR } from '../constants/httpStatus';
 
 /**
  * POST /api/v1/expenses/ai-insights

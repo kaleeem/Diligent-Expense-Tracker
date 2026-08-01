@@ -3,13 +3,7 @@ import * as expenseService from '../services/expense.service';
 import type { CreateExpenseInput } from '../validators/expense.validator';
 import type { ExpenseCategory } from '../constants/categories';
 import { MESSAGES } from '../constants/messages';
-import {
-  HTTP_OK,
-  HTTP_CREATED,
-  HTTP_NOT_FOUND,
-} from '../constants/httpStatus';
-
-// ── Controller methods ────────────────────────────────────────────────────────
+import { HTTP_OK, HTTP_CREATED, HTTP_NOT_FOUND } from '../constants/httpStatus';
 
 /**
  * POST /api/v1/expenses

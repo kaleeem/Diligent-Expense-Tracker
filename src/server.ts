@@ -11,7 +11,6 @@ const server = app.listen(PORT, () => {
   console.info(`   Swagger     : http://localhost:${PORT}/api-docs`);
 });
 
-// ── Graceful shutdown ─────────────────────────────────────────────────────────
 const shutdown = (signal: string): void => {
   console.info(`\n${signal} received — shutting down gracefully…`);
   server.close(() => {

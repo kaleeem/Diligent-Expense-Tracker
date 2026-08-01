@@ -1,0 +1,28 @@
+src\app.ts: // Served at / so /swagger-portal.js is same-origin — allowed by Helmet's CSP.
+src\app.ts: // AI insights is mounted before the general expense router so the more
+src\app.ts: // specific path /expenses/ai-insights is resolved first.
+src\config\swagger-theme.ts: // Served as a same-origin static file so it is allowed by Helmet's default
+src\config\swagger-theme.ts: // Content-Security-Policy (script-src 'self'). customJsStr (inline) would be
+src\config\swagger-theme.ts: // blocked; customJs (URL) points to /public/swagger-portal.js instead.
+src\config\swagger-theme.ts: // Load the portal JS as a same-origin URL (CSP-compliant).
+src\config\swagger-theme.ts: // No tagsSorter — preserves the declaration order in the spec's tags array:
+src\config\swagger-theme.ts: // Health → Expenses → Analytics → AI Insights
+src\config\swagger.ts: // swagger-jsdoc scans these files for @openapi JSDoc blocks
+src\controllers\ai-insights.controller.ts: // Unexpected errors (e.g. file I/O failure) → global error handler
+src\controllers\expense.controller.ts: // The router only calls this handler when req.query.category is defined.
+src\controllers\expense.controller.ts: // Casting to string is safe: Express parses simple query values as strings.
+src\controllers\expense.controller.ts: // Normalise to lowercase + strip accidental whitespace so that
+src\controllers\expense.controller.ts: // upper-case UUIDs (valid per RFC 4122) still match stored records,
+src\controllers\expense.controller.ts: // which are always lowercase as produced by uuidv4().
+src\middleware\validate.middleware.ts: // Map Zod v4 issues → { field, message } pairs.
+src\middleware\validate.middleware.ts: // issue.path is a (string | number)[] — join nested paths with "."
+src\middleware\validate.middleware.ts: // Replace req.body with the parsed result so trimmed / coerced
+src\middleware\validate.middleware.ts: // values are available to downstream handlers.
+src\repositories\expense.repository.ts: // File (or directory) does not exist — create both.
+src\services\ai-insights.service.ts: // In development expose the root cause so the developer can diagnose
+src\services\ai-insights.service.ts: // without hunting through terminal logs.  In production keep it generic.
+src\services\ai-insights.service.ts: // Category with the highest cumulative spend
+src\services\ai-insights.service.ts: // Final breakdown: rounded amount + percentage of total spend
+src\services\ai-insights.service.ts: // Fallback exactly to empty string if missing text format despite JSON directive
+src\services\ai-insights.service.ts: // Strip optional markdown code fences Gemini sometimes wraps around JSON
+src\services\expense.service.ts: // Round all monetary values to 2 decimal places to avoid floating-point noise

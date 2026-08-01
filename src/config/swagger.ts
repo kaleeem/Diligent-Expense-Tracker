@@ -50,12 +50,12 @@ const options: swaggerJSDoc.Options = {
       },
       {
         name: 'AI Insights',
-        description: 'AI-powered spending analysis and personalised recommendations powered by Google Gemini.',
+        description:
+          'AI-powered spending analysis and personalised recommendations powered by Google Gemini.',
       },
     ],
     components: {
       schemas: {
-        // ── Core domain model ───────────────────────────────────────────────
         Expense: {
           type: 'object',
           description: 'A single expense record as stored in the data file.',
@@ -78,12 +78,21 @@ const options: swaggerJSDoc.Options = {
               type: 'number',
               format: 'float',
               exclusiveMinimum: 0,
-              description: 'Monetary amount in the user\'s default currency.',
+              description: "Monetary amount in the user's default currency.",
               example: 499,
             },
             category: {
               type: 'string',
-              enum: ['Food', 'Travel', 'Shopping', 'Bills', 'Entertainment', 'Health', 'Education', 'Other'],
+              enum: [
+                'Food',
+                'Travel',
+                'Shopping',
+                'Bills',
+                'Entertainment',
+                'Health',
+                'Education',
+                'Other',
+              ],
               description: 'One of the predefined expense categories.',
               example: 'Entertainment',
             },
@@ -109,10 +118,10 @@ const options: swaggerJSDoc.Options = {
           },
         },
 
-        // ── Request bodies ──────────────────────────────────────────────────
         CreateExpenseRequest: {
           type: 'object',
-          description: 'Payload for creating a new expense. `id` and `createdAt` are generated server-side and must not be included.',
+          description:
+            'Payload for creating a new expense. `id` and `createdAt` are generated server-side and must not be included.',
           required: ['title', 'amount', 'category', 'date'],
           properties: {
             title: {
@@ -129,7 +138,16 @@ const options: swaggerJSDoc.Options = {
             },
             category: {
               type: 'string',
-              enum: ['Food', 'Travel', 'Shopping', 'Bills', 'Entertainment', 'Health', 'Education', 'Other'],
+              enum: [
+                'Food',
+                'Travel',
+                'Shopping',
+                'Bills',
+                'Entertainment',
+                'Health',
+                'Education',
+                'Other',
+              ],
               example: 'Entertainment',
             },
             date: {
@@ -145,7 +163,6 @@ const options: swaggerJSDoc.Options = {
           },
         },
 
-        // ── Analytics ───────────────────────────────────────────────────────
         ExpenseSummary: {
           type: 'object',
           description: 'Aggregate statistics computed from all stored expenses.',
@@ -164,7 +181,8 @@ const options: swaggerJSDoc.Options = {
             },
             categoryBreakdown: {
               type: 'object',
-              description: 'Per-category totals. Only categories with at least one expense are included.',
+              description:
+                'Per-category totals. Only categories with at least one expense are included.',
               additionalProperties: {
                 type: 'number',
                 format: 'float',
@@ -179,7 +197,6 @@ const options: swaggerJSDoc.Options = {
           },
         },
 
-        // ── Error payloads ──────────────────────────────────────────────────
         ValidationError: {
           type: 'object',
           description: 'Returned when request body validation fails.',
@@ -214,7 +231,6 @@ const options: swaggerJSDoc.Options = {
           },
         },
 
-        // ── Generic envelopes ───────────────────────────────────────────────
         ApiSuccessResponse: {
           type: 'object',
           description: 'Standard success envelope wrapping every successful response.',

@@ -3,8 +3,6 @@ import * as aiInsightsController from '../controllers/ai-insights.controller';
 
 const router = Router();
 
-// ── POST /expenses/ai-insights ────────────────────────────────────────────────
-
 /**
  * @openapi
  * /api/v1/expenses/ai-insights:
